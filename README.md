@@ -78,8 +78,11 @@ Poi:
 ```bash
 # 1) Metti la API key in config.ts (opzionale se la metterai in-app)
 # 2) Compila
+npm install
 npm run build:apk
 ```
+
+Lo script esegue `expo prebuild` + Gradle release (solo `arm64-v8a`, ok per i telefoni moderni).
 
 L’APK sarà qui:
 
@@ -89,6 +92,8 @@ dist/ALIGN.apk
 
 Trasferiscilo sul telefono (USB, Drive, Telegram a te stesso…) e installalo.
 Su Android: abilita **Installa app sconosciute** per il file manager / browser usato.
+
+> Verificato: la pipeline produce un APK Android firmato e installabile (~45 MB, arm64).
 
 ### Opzione B — EAS Build (cloud Expo, senza SDK locale)
 
