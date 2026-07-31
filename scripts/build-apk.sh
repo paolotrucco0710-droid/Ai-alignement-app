@@ -36,10 +36,11 @@ fi
 echo "==> Generazione progetto Android nativo (expo prebuild)"
 npx expo prebuild --platform android --clean
 
-echo "==> Compilazione APK release"
+echo "==> Compilazione APK release (solo arm64-v8a, ideale per telefono personale)"
 cd android
 chmod +x gradlew
-./gradlew assembleRelease
+# Solo arm64: APK più leggero, sufficiente per praticamente tutti i telefoni moderni
+./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
 
 APK_PATH="$ROOT_DIR/android/app/build/outputs/apk/release/app-release.apk"
 OUT_DIR="$ROOT_DIR/dist"
