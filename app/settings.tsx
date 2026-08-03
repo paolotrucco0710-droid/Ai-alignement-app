@@ -12,31 +12,40 @@ import {
 import { CONFIG } from '../config';
 import { PrimaryButton } from '../src/components/PrimaryButton';
 import { getSettings, saveSettings } from '../src/db/database';
+import { isPlaceholderApiKey } from '../src/services/setup';
 import { colors } from '../src/theme/colors';
 
 export default function SettingsScreen() {
   const [apiKey, setApiKey] = useState('');
   const [model, setModel] = useState<string>(CONFIG.OPENROUTER_MODEL);
   const [saving, setSaving] = useState(false);
+  const [configured, setConfigured] = useState(false);
 
   useEffect(() => {
     getSettings().then((s) => {
       setApiKey(s.apiKey || '');
       setModel(s.model || CONFIG.OPENROUTER_MODEL);
+      setConfigured(!isPlaceholderApiKey(s.apiKey));
     });
   }, []);
 
   async function onSave() {
+    const trimmed = apiKey.trim();
+    if (isPlaceholderApiKey(trimmed)) {
+      Alert.alert(
+        'API Key mancante',
+        'Incolla qui la tua chiave OpenRouter (inizia con sk-or-...).'
+      );
+      return;
+    }
     setSaving(true);
     try {
       await saveSettings({
-        apiKey: apiKey.trim() || null,
-        model: model.trim() || null,
+        apiKey: trimmed,
+        model: model.trim() || CONFIG.OPENROUTER_MODEL,
       });
-      Alert.alert(
-        'Salvato',
-        'Se la chiave in app è vuota, verrà usata quella in config.ts.'
-      );
+      setConfigured(true);
+      Alert.alert('Salvato', 'Puoi analizzare le giornate. Non serve ricompilare l\'app.');
     } finally {
       setSaving(false);
     }
@@ -49,16 +58,25 @@ export default function SettingsScreen() {
     >
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.intro}>
-          OpenRouter alimenta l\'analisi. Puoi mettere la chiave qui oppure in{' '}
-          <Text style={styles.mono}>config.ts</Text> prima di compilare l\'APK.
+          Inserisci la chiave qui, dopo aver installato l\'APK. Non serve ricompilare nulla.
+          Ottienila su openrouter.ai/keys
         </Text>
+
+        <View style={styles.statusRow}>
+          <View
+            style={[styles.dot, { backgroundColor: configured ? colors.align : colors.misalign }]}
+          />
+          <Text style={styles.statusText}>
+            {configured ? 'API Key configurata' : 'API Key non ancora inserita'}
+          </Text>
+        </View>
 
         <Text style={styles.label}>API Key OpenRouter</Text>
         <TextInput
           style={styles.input}
           value={apiKey}
           onChangeText={setApiKey}
-          placeholder={CONFIG.OPENROUTER_API_KEY}
+          placeholder="sk-or-v1-..."
           placeholderTextColor={colors.textMuted}
           autoCapitalize="none"
           autoCorrect={false}
@@ -96,10 +114,22 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 21,
     fontFamily: 'DMSans_400Regular',
+    marginBottom: 18,
+  },
+  statusRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
     marginBottom: 24,
   },
-  mono: {
-    color: colors.accent,
+  dot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  statusText: {
+    color: colors.text,
+    fontSize: 14,
     fontFamily: 'DMSans_500Medium',
   },
   label: {

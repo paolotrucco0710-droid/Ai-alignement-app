@@ -1,16 +1,18 @@
 /**
- * ALIGN — Configurazione personale
+ * ALIGN — Configurazione opzionale (build-time)
  *
- * 1. Inserisci la tua API Key OpenRouter
- * 2. (Opzionale) Scegli il modello
- * 3. Ricompila l'APK
+ * Uso consigliato: installa l'APK e configura tutto DENTRO l'app:
+ * - Impostazioni → API Key OpenRouter
+ * - Identità → importa/incolla WHO_I_WANT_TO_BECOME.md
  *
- * Puoi anche impostare/sovrascrivere la chiave dall'app (Impostazioni).
+ * Questo file è solo un fallback opzionale se vuoi hardcodare la chiave
+ * prima di ricompilare. Lascia il placeholder se configuri in-app.
+ *
  * Ottieni una chiave su: https://openrouter.ai/keys
  */
 
 export const CONFIG = {
-  /** La tua API Key OpenRouter */
+  /** Opzionale: puoi lasciarlo così e inserire la chiave in Impostazioni */
   OPENROUTER_API_KEY: 'YOUR_OPENROUTER_API_KEY_HERE',
 
   /**

@@ -27,7 +27,20 @@ Non è un diario. Non è un chatbot. Non è un habit tracker.
 
 ---
 
-## Setup rapido
+## Uso consigliato (senza ricompilare ogni volta)
+
+1. Installa l’APK sul telefono
+2. Apri **Impostazioni** → inserisci la API Key OpenRouter
+3. Apri **Identità** → importa il file `.md` oppure incolla il testo
+4. Usa l’app: note durante il giorno, analisi la sera
+
+Non serve toccare `config.ts` se configuri tutto in-app.
+
+Ottieni una chiave su: https://openrouter.ai/keys
+
+---
+
+## Setup sviluppo (solo se vuoi ricompilare)
 
 ### 1. Dipendenze
 
@@ -35,29 +48,13 @@ Non è un diario. Non è un chatbot. Non è un habit tracker.
 npm install
 ```
 
-### 2. API Key OpenRouter
+### 2. (Opzionale) API Key in `config.ts`
 
-Apri `config.ts` e inserisci la chiave:
+Solo se vuoi hardcodarla nella build. Altrimenti lasciala e usa Impostazioni in-app.
 
-```ts
-OPENROUTER_API_KEY: 'sk-or-...',
-OPENROUTER_MODEL: 'anthropic/claude-sonnet-4',
-```
+### 3. (Opzionale) Template identità
 
-In alternativa puoi lasciare il placeholder e inserire la chiave dall’app → **Impostazioni**.
-
-Ottieni una chiave su: https://openrouter.ai/keys
-
-### 3. Identità futura
-
-Modifica il file:
-
-```text
-WHO_I_WANT_TO_BECOME.md
-```
-
-All’avvio viene caricato nell’app. Puoi anche modificarlo dalla schermata **Identità**.
-Se lo cambi, le analisi future si adattano automaticamente.
+`WHO_I_WANT_TO_BECOME.md` è il template iniziale. In-app puoi importare/sostituire il tuo file.
 
 ---
 

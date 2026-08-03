@@ -19,7 +19,7 @@ async function resolveCredentials(): Promise<{ apiKey: string; model: string }> 
 
   if (!apiKey || apiKey === 'YOUR_OPENROUTER_API_KEY_HERE') {
     throw new OpenRouterError(
-      'API Key mancante. Inseriscila in config.ts oppure in Impostazioni.'
+      'API Key mancante. Apri Impostazioni e inserisci la tua chiave OpenRouter.'
     );
   }
   if (!model) {
