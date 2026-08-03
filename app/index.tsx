@@ -20,6 +20,7 @@ import {
   localDayKey,
 } from '../src/db/database';
 import type { Analysis } from '../src/db/types';
+import { getSetupStatus } from '../src/services/setup';
 import { colors, scoreColor } from '../src/theme/colors';
 
 export default function HomeScreen() {
@@ -29,18 +30,21 @@ export default function HomeScreen() {
   const [avg30, setAvg30] = useState<number | null>(null);
   const [latest, setLatest] = useState<Analysis | null>(null);
   const [todayCount, setTodayCount] = useState(0);
+  const [needsApiKey, setNeedsApiKey] = useState(false);
 
   const load = useCallback(async () => {
-    const [a7, a30, last, notes] = await Promise.all([
+    const [a7, a30, last, notes, setup] = await Promise.all([
       getAverageScore(7),
       getAverageScore(30),
       getLatestAnalysis(),
       getNotesForDay(localDayKey()),
+      getSetupStatus(),
     ]);
     setAvg7(a7);
     setAvg30(a30);
     setLatest(last);
     setTodayCount(notes.length);
+    setNeedsApiKey(!setup.hasApiKey);
   }, []);
 
   useFocusEffect(
@@ -81,6 +85,25 @@ export default function HomeScreen() {
             Specchio della coerenza tra ciò che fai e chi vuoi diventare.
           </Text>
         </FadeIn>
+
+        {needsApiKey ? (
+          <FadeIn delay={60} style={styles.setupBox}>
+            <Text style={styles.setupTitle}>Configura una volta</Text>
+            <Text style={styles.setupText}>
+              1. Impostazioni → inserisci la API Key OpenRouter{'\n'}
+              2. Identità → importa o incolla il tuo Markdown{'\n'}
+              Poi usa l\'app normalmente. Non serve ricompilare.
+            </Text>
+            <View style={styles.setupActions}>
+              <PrimaryButton title="Inserisci API Key" onPress={() => router.push('/settings')} />
+              <PrimaryButton
+                title="Imposta identità"
+                onPress={() => router.push('/identity')}
+                variant="ghost"
+              />
+            </View>
+          </FadeIn>
+        ) : null}
 
         <FadeIn delay={100} style={styles.metrics}>
           <View style={styles.metric}>
@@ -200,7 +223,32 @@ const styles = StyleSheet.create({
     lineHeight: 23,
     fontFamily: 'DMSans_400Regular',
     maxWidth: 320,
-    marginBottom: 36,
+    marginBottom: 28,
+  },
+  setupBox: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    paddingVertical: 18,
+    marginBottom: 28,
+    gap: 12,
+  },
+  setupTitle: {
+    color: colors.accent,
+    fontSize: 12,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    fontFamily: 'DMSans_500Medium',
+  },
+  setupText: {
+    color: colors.textSecondary,
+    fontSize: 14,
+    lineHeight: 22,
+    fontFamily: 'DMSans_400Regular',
+  },
+  setupActions: {
+    gap: 10,
+    marginTop: 4,
   },
   metrics: {
     flexDirection: 'row',
